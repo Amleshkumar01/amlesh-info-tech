@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import tls from "node:tls";
 
 // Simple in-memory rate limiting map
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
@@ -49,6 +50,115 @@ function sanitizeInput(str: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#x27;")
     .replace(/\//g, "&#x2F;");
+}
+
+// Sends the inquiry to the business inbox via Zoho Mail SMTP (implicit TLS, port 465).
+// Requires ZOHO_SMTP_PASS (a Zoho app password) in the environment; returns false
+// when not configured so the API can answer honestly instead of faking success.
+async function sendInquiryEmail(fields: {
+  name: string;
+  email: string;
+  phone: string;
+  service: string;
+  message: string;
+}): Promise<boolean> {
+  const user = process.env.ZOHO_SMTP_USER || "amlesh@amleshkumar.tech";
+  const pass = process.env.ZOHO_SMTP_PASS || process.env.ZOHO_APP_PASSWORD;
+  const to = process.env.CONTACT_TO_EMAIL || "amlesh@amleshkumar.tech";
+  if (!pass) return false;
+
+  const cleanHeader = (v: string) => v.replace(/[\r\n]+/g, " ").trim();
+  const subject = `New inquiry from ${cleanHeader(fields.name)} - Amlesh Info Tech`;
+  const bodyLines = [
+    "New inquiry from the Amlesh Info Tech website",
+    "",
+    `Name: ${fields.name}`,
+    `Email: ${fields.email}`,
+    `Phone: ${fields.phone || "Not provided"}`,
+    `Service: ${fields.service}`,
+    "",
+    "Message:",
+    fields.message,
+  ];
+  const data = [
+    `From: Amlesh Info Tech <${user}>`,
+    `To: ${to}`,
+    `Reply-To: ${cleanHeader(fields.email)}`,
+    `Subject: ${subject}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "",
+    ...bodyLines.map((l) => (l.startsWith(".") ? `.${l}` : l)),
+  ].join("\r\n");
+
+  return await new Promise<boolean>((resolve) => {
+    const socket = tls.connect(465, "smtp.zoho.in", { servername: "smtp.zoho.in" });
+    socket.setTimeout(15000);
+    let buffer = "";
+    const lineQueue: string[] = [];
+    const waiters: Array<(line: string) => void> = [];
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      try { socket.end(); } catch { /* ignore */ }
+      resolve(ok);
+    };
+    socket.on("data", (chunk) => {
+      buffer += chunk.toString("utf8");
+      let idx;
+      while ((idx = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, idx).replace(/\r$/, "");
+        buffer = buffer.slice(idx + 1);
+        const waiter = waiters.shift();
+        if (waiter) waiter(line); else lineQueue.push(line);
+      }
+    });
+    socket.on("error", () => finish(false));
+    socket.on("timeout", () => finish(false));
+
+    const nextLine = (): Promise<string> =>
+      new Promise((res) => {
+        const queued = lineQueue.shift();
+        if (queued !== undefined) res(queued); else waiters.push(res);
+      });
+    const readReply = async (): Promise<string> => {
+      let reply = "";
+      for (;;) {
+        const line = await nextLine();
+        reply += line + "\n";
+        if (/^\d{3} /.test(line)) return reply;
+      }
+    };
+    const command = async (cmd: string, expect: string) => {
+      socket.write(cmd + "\r\n");
+      const reply = await readReply();
+      if (!reply.startsWith(expect)) throw new Error(`SMTP ${cmd.split(" ")[0]} failed: ${reply.trim()}`);
+      return reply;
+    };
+
+    (async () => {
+      try {
+        const greeting = await readReply();
+        if (!greeting.startsWith("220")) throw new Error("SMTP greeting failed");
+        await command("EHLO amleshinfotech.amleshkumar.tech", "250");
+        await command("AUTH LOGIN", "334");
+        await command(Buffer.from(user).toString("base64"), "334");
+        await command(Buffer.from(pass).toString("base64"), "235");
+        await command(`MAIL FROM:<${user}>`, "250");
+        await command(`RCPT TO:<${to}>`, "250");
+        await command("DATA", "354");
+        socket.write(data + "\r\n.\r\n");
+        const sent = await readReply();
+        if (!sent.startsWith("250")) throw new Error("SMTP DATA failed");
+        try { await command("QUIT", "221"); } catch { /* ignore */ }
+        finish(true);
+      } catch (err) {
+        console.error("Zoho SMTP send failed:", err instanceof Error ? err.message : err);
+        finish(false);
+      }
+    })();
+  });
 }
 
 function isValidEmail(email: string): boolean {
@@ -141,16 +251,15 @@ export async function POST(request: Request) {
     const sanitizedService = sanitizeInput(service);
     const sanitizedMessage = sanitizeInput(message);
 
-    if (process.env.NODE_ENV !== "production") {
-      console.log("----------------------------------");
-      console.log("New Amlesh Info Tech Inquiry Received (Secured & Sanitized):");
-      console.log(`- Date: ${new Date().toISOString()}`);
-      console.log(`- Client Name: ${sanitizedName}`);
-      console.log(`- Email Address: ${sanitizedEmail}`);
-      console.log(`- Phone Number: ${sanitizedPhone || "Not Provided"}`);
-      console.log(`- Service choice: ${sanitizedService}`);
-      console.log(`- Message details: ${sanitizedMessage}`);
-      console.log("----------------------------------");
+    const sent = await sendInquiryEmail({ name, email, phone, service, message });
+    if (!sent) {
+      return NextResponse.json(
+        {
+          error:
+            "We could not send your inquiry right now. Please email us directly at amlesh@amleshkumar.tech or WhatsApp +91 99059 29106.",
+        },
+        { status: 503 }
+      );
     }
 
     // Success response

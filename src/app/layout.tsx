@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     title: "Amlesh Info Tech | Smart Tech. Real Results.",
     description:
       "Modern web design, app development, cybersecurity, Salesforce integrations, and AI/ML solutions for businesses and startups in India.",
-    url: "https://amleshinfotech.com",
+    url: "https://amleshinfotech.amleshkumar.tech",
     siteName: "Amlesh Info Tech",
     locale: "en_IN",
     type: "website",
@@ -145,8 +145,8 @@ export default function RootLayout({
                   </li>
                   <li className="flex items-center gap-2">
                     <Mail className="h-5 w-5 text-[#2563EB] shrink-0" />
-                    <a href="mailto:info@amleshinfotech.com" className="hover:text-white transition-colors">
-                      info@amleshinfotech.com
+                    <a href="mailto:amlesh@amleshkumar.tech" className="hover:text-white transition-colors">
+                      amlesh@amleshkumar.tech
                     </a>
                   </li>
                   <li className="flex items-center gap-2">
@@ -162,8 +162,8 @@ export default function RootLayout({
             <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
               <p>&copy; {new Date().getFullYear()} Amlesh Info Tech. Built for Indian Startups. All rights reserved.</p>
               <div className="flex gap-4">
-                <a href="#" className="hover:text-slate-400 transition-colors">Privacy Policy</a>
-                <a href="#" className="hover:text-slate-400 transition-colors">Terms of Service</a>
+                <Link href="/privacy" className="hover:text-slate-400 transition-colors">Privacy Policy</Link>
+                <Link href="/terms" className="hover:text-slate-400 transition-colors">Terms of Service</Link>
               </div>
             </div>
           </div>

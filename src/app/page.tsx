@@ -373,12 +373,12 @@ export default function HomePage() {
             Ready to Accelerate Your Digital Transformation?
           </h2>
           <p className="text-slate-300 max-w-2xl mx-auto text-sm md:text-base">
-            Book a free 30-minute scope session with our engineering team. We&apos;ll map your requirements and structure a clear pilot proposal.
+            Request a free 30-minute scope session with our engineering team. We&apos;ll map your requirements and structure a clear pilot proposal.
           </p>
           <div className="pt-2">
             <Link href="/contact">
               <Button className="bg-[#2563EB] hover:bg-[#2563EB]/95 text-white px-6 py-6 rounded-xl font-semibold shadow-md transition-all hover:translate-y-[-1.5px]">
-                Schedule a Consultation <ArrowRight className="ml-2 h-5 w-5" />
+                Request a Consultation <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
           </div>
