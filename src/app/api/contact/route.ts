@@ -64,7 +64,7 @@ async function sendInquiryEmail(fields: {
 }): Promise<boolean> {
   const user = process.env.ZOHO_SMTP_USER || "amlesh@amleshkumar.tech";
   const pass = process.env.ZOHO_SMTP_PASS || process.env.ZOHO_APP_PASSWORD;
-  const to = process.env.CONTACT_TO_EMAIL || "amlesh@amleshkumar.tech";
+  const to = process.env.CONTACT_TO_EMAIL || "info@amleshkumar.tech";
   if (!pass) return false;
 
   const cleanHeader = (v: string) => v.replace(/[\r\n]+/g, " ").trim();
@@ -256,7 +256,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "We could not send your inquiry right now. Please email us directly at amlesh@amleshkumar.tech or WhatsApp +91 99059 29106.",
+            "We could not send your inquiry right now. Please email us directly at info@amleshkumar.tech or WhatsApp +91 99059 29106.",
         },
         { status: 503 }
       );
