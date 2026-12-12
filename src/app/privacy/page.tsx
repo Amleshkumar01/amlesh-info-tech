@@ -31,8 +31,8 @@ export default function PrivacyPage() {
         <h2 className="font-heading text-2xl font-semibold text-[#0A1628]">Your choices</h2>
         <p>
           You can ask us to correct or delete the information you shared by writing to{" "}
-          <a href="mailto:amlesh@amleshkumar.tech" className="text-[#2563EB] hover:underline">
-            amlesh@amleshkumar.tech
+          <a href="mailto:info@amleshkumar.tech" className="text-[#2563EB] hover:underline">
+            info@amleshkumar.tech
           </a>{" "}
           or calling +91 99059 29106.
         </p>
