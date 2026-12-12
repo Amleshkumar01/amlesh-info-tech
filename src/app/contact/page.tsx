@@ -121,8 +121,8 @@ function ContactForm() {
                   <Mail className="h-5 w-5 text-[#2563EB] shrink-0 mt-0.5" />
                   <div>
                     <strong className="block text-slate-800">Email Address</strong>
-                    <a href="mailto:amlesh@amleshkumar.tech" className="hover:text-[#2563EB] transition-colors">
-                      amlesh@amleshkumar.tech
+                    <a href="mailto:info@amleshkumar.tech" className="hover:text-[#2563EB] transition-colors">
+                      info@amleshkumar.tech
                     </a>
                   </div>
                 </li>
