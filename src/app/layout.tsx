@@ -145,8 +145,8 @@ export default function RootLayout({
                   </li>
                   <li className="flex items-center gap-2">
                     <Mail className="h-5 w-5 text-[#2563EB] shrink-0" />
-                    <a href="mailto:amlesh@amleshkumar.tech" className="hover:text-white transition-colors">
-                      amlesh@amleshkumar.tech
+                    <a href="mailto:info@amleshkumar.tech" className="hover:text-white transition-colors">
+                      info@amleshkumar.tech
                     </a>
                   </li>
                   <li className="flex items-center gap-2">
