@@ -32,8 +32,8 @@ export default function TermsPage() {
         <h2 className="font-heading text-2xl font-semibold text-[#0A1628]">Contact</h2>
         <p>
           Questions about these terms:{" "}
-          <a href="mailto:amlesh@amleshkumar.tech" className="text-[#2563EB] hover:underline">
-            amlesh@amleshkumar.tech
+          <a href="mailto:info@amleshkumar.tech" className="text-[#2563EB] hover:underline">
+            info@amleshkumar.tech
           </a>{" "}
           or +91 99059 29106. See also our{" "}
           <Link href="/privacy" className="text-[#2563EB] hover:underline">Privacy Policy</Link>.
